@@ -10,10 +10,12 @@ const morgan = require("morgan")
 const pino = require("pino")
 const { default: chalk } = require("chalk")
 let logger = pino()
+let healthRoute = require("./routes/health")
 app.use(cors())
 app.use(express.json())
 app.use(helmet())
 app.use(morgan("dev"))
+app.use(healthRoute)
 
 const swaggerDocument = JSON.parse(
     fs.readFileSync("./swagger.json", "utf-8")
@@ -22,10 +24,6 @@ const swaggerDocument = JSON.parse(
   app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
   
 
-
-app.get("/health",(req,res)=>{
-    res.json({message:"server is working well"})
-})
 
 app.listen(port||8000 ,()=>{
     logger.info(chalk.blue(`server is running on port ${port||8000}`))
