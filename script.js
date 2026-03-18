@@ -9,13 +9,22 @@ const { default: helmet } = require("helmet")
 const morgan = require("morgan")
 const pino = require("pino")
 const { default: chalk } = require("chalk")
-let logger = pino()
+let logger = pino({
+    transport: {
+      target: 'pino-pretty',
+      options: {
+        colorize: true,
+      },
+    },
+  });
 let healthRoute = require("./routes/health")
+let dbHealthRoute = require("./routes/dbHealth")
 app.use(cors())
 app.use(express.json())
 app.use(helmet())
 app.use(morgan("dev"))
 app.use(healthRoute)
+app.use(dbHealthRoute)
 
 const swaggerDocument = JSON.parse(
     fs.readFileSync("./swagger.json", "utf-8")
