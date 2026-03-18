@@ -1,0 +1,49 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+      "title": "Auvis API",
+      "version": "1.0.0",
+      "description": "API for Auvis backend project"
+    },
+    "servers": [
+      {
+        "url": "http://localhost:5000"
+      }
+    ],
+    "paths": {
+      "/api/auth/login": {
+        "post": {
+          "summary": "ورود کاربر",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["username", "password"],
+                  "properties": {
+                    "username": {
+                      "type": "string",
+                      "example": "admin"
+                    },
+                    "password": {
+                      "type": "string",
+                      "example": "123456"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "ورود موفق"
+            },
+            "401": {
+              "description": "اطلاعات ورود اشتباه است"
+            }
+          }
+        }
+      }
+    }
+  }
