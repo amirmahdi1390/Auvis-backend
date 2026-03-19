@@ -19,12 +19,14 @@ let logger = pino({
   });
 let healthRoute = require("./routes/health")
 let dbHealthRoute = require("./routes/dbHealth")
+let crudRoutes = require("./routes/crud")
 app.use(cors())
 app.use(express.json())
 app.use(helmet())
 app.use(morgan("dev"))
 app.use(healthRoute)
 app.use(dbHealthRoute)
+app.use("/api",crudRoutes)
 
 const swaggerDocument = JSON.parse(
     fs.readFileSync("./swagger.json", "utf-8")
@@ -35,5 +37,5 @@ const swaggerDocument = JSON.parse(
 
 
 app.listen(port||8000 ,()=>{
-    logger.info(chalk.blue(`server is running on port ${port||8000}`))
+    logger.info(chalk.blue(`server is running on ${chalk.green( `port ${port||8000}`)}`))
 })
