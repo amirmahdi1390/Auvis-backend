@@ -110,7 +110,7 @@ CRUD_MODELS.forEach((m)=>{
     //? gets
     app.get(`/${m.route}`,async(req,res)=>{
         try{
-            let data = await db.query(`SELECT * FROM ${m.table}`)
+            let data = await db.query(`SELECT * FROM ${m.table} ORDER BY id DESC`)
             res.json({message:"data collected successfully",data:data.rows})
         }catch(err){
             error("db error cannot get data",401,res,err)
@@ -126,11 +126,12 @@ CRUD_MODELS.forEach((m)=>{
             error("db error cannot get data",401,res,err)
         }
     })
+    //? posts
     app.post(`/${m.route}`,async(req,res)=>{
        try{
         let newData = req.body
         let values = m?.fields.map((f)=>{
-            return newData[f] || null   
+            return newData[f] ?? null   
         })
        
         
@@ -147,7 +148,7 @@ CRUD_MODELS.forEach((m)=>{
        }
         
     })
-
+    //?puts 
     app.put(`/${m.route}/:id`,async(req,res)=>{
        try{
         let id = req.params.id
@@ -170,11 +171,12 @@ CRUD_MODELS.forEach((m)=>{
         error("db error cannot put data",401,res,err)
        }
     })
+    //? deletes
     app.delete(`/${m.route}/:id`,async(req,res)=>{
       try{
         let id = req.params.id
-        await db.query(`DELETE FROM ${m.table} WHERE id = $1`, [id])
-        res.json({message:"deleted successfully"})
+       let data = await db.query(`DELETE FROM ${m.table} WHERE id = $1 RETURNING *`, [id])
+        res.json({message:"deleted successfully",data:data.rows})
       }catch(err){
         error("db error cannot delete data",401,res,err)
       }
