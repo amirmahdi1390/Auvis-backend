@@ -20,6 +20,7 @@ let logger = pino({
 let healthRoute = require("./routes/health")
 let dbHealthRoute = require("./routes/dbHealth")
 let crudRoutes = require("./routes/crud")
+let transectionRoutes = require("./routes/transection")
 app.use(cors())
 app.use(express.json())
 app.use(helmet())
@@ -27,6 +28,7 @@ app.use(morgan("dev"))
 app.use(healthRoute)
 app.use(dbHealthRoute)
 app.use("/api",crudRoutes)
+app.use("/api",transectionRoutes)
 
 const swaggerDocument = JSON.parse(
     fs.readFileSync("./swagger.json", "utf-8")
