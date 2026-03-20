@@ -232,5 +232,218 @@ res.json({message:"deleted successfully",sale:sale.rows[0],sale_items:sale_items
  
   })
 
+//? update sale
+app.put("/sales/:id", async (req, res) => {
+    try {
+      let id = req.params.id;
+  
+      let validation = saleSchema.safeParse(req.body);
+  
+      if (validation.success == false) {
+        return error("validation error", 400, res, validation.error.flatten());
+      }
+  
+      let { person_id, employee_id, timestamp, description, total, items } = validation.data;
+  
+      let oldSale = await db.query(`SELECT * FROM sales WHERE id = $1`, [id]);
+      oldSale = oldSale.rows[0];
+  
+      if (!oldSale) {
+        return error("there is no sale with this id", 404, res, "sale not found");
+      }
+  
+      let oldSaleItems = await db.query(
+        `SELECT * FROM sales_items WHERE sale_id = $1`,
+        [id]
+      );
+  
+      for (let oldItem of oldSaleItems.rows) {
+        await db.query(
+          `
+          UPDATE products SET
+          quantity = quantity + $1
+          WHERE id = $2
+          `,
+          [oldItem.quantity, oldItem.item_id]
+        );
+      }
+  
+      await db.query(`DELETE FROM sales_items WHERE sale_id = $1`, [id]);
+  
+  
+      let updatedSale = await db.query(
+        `
+        UPDATE sales SET
+        person_id = $1,
+        employee_id = $2,
+        timestamp = $3,
+        description = $4,
+        total = $5
+        WHERE id = $6
+        RETURNING *
+        `,
+        [person_id, employee_id, timestamp, description, total, id]
+      );
+      updatedSale = updatedSale.rows[0];
+  
+      let newSaleItems = [];
+      let updatedProducts = [];
+  
+    
+      for (let item of items) {
+        let product = await db.query(
+          `SELECT * FROM products WHERE id = $1`,
+          [item.item_id]
+        );
+        product = product.rows[0];
+  
+        if (!product) {
+          return error(`there is no product with this ${item.item_id}`, 404, res, null);
+        }
+  
+        if (product.quantity == 0) {
+          return error("the product ain't have quantity", 400, res, "ain't enough quantity");
+        }
+  
+        if (product.quantity < item.quantity) {
+          return error(`we just have ${product.quantity}, not much enough`, 400, res, "not enough quantity");
+        }
+  
+        let sale_item = await db.query(
+          `
+          INSERT INTO sales_items (price, quantity, total_weight, sale_id, item_id, purity)
+          VALUES ($1,$2,$3,$4,$5,$6)
+          RETURNING *
+          `,
+          [item.price, item.quantity, item.total_weight, id, item.item_id, item.purity]
+        );
+  
+        let updatedProduct = await db.query(
+          `
+          UPDATE products SET
+          quantity = quantity - $1
+          WHERE id = $2
+          RETURNING *
+          `,
+          [item.quantity, item.item_id]
+        );
+  
+        newSaleItems.push(sale_item.rows[0]);
+        updatedProducts.push(updatedProduct.rows[0]);
+      }
+  
+      res.json({
+        message: "sale updated successfully",
+        sale: updatedSale,
+        sale_items: newSaleItems,
+        updated_products: updatedProducts
+      });
+    } catch (err) {
+      error("db error cannot update sale", 500, res, err);
+    }
+  });
 
+  //? update purchase
+app.put("/purchases/:id", async (req, res) => {
+    try {
+      let id = req.params.id;
+  
+      let validation = purchaseSchema.safeParse(req.body);
+  
+      if (validation.success == false) {
+        return error("validation error", 400, res, validation.error.flatten());
+      }
+  
+      let { person_id, employee_id, timestamp, description, total, items } = validation.data;
+  
+      let oldPurchase = await db.query(`SELECT * FROM purchases WHERE id = $1`, [id]);
+      oldPurchase = oldPurchase.rows[0];
+  
+      if (!oldPurchase) {
+        return error("there is no purchase with this id", 404, res, "purchase not found");
+      }
+  
+      let oldPurchaseItems = await db.query(
+        `SELECT * FROM purchase_items WHERE purchase_id = $1`,
+        [id]
+      );
+  
+    
+      for (let oldItem of oldPurchaseItems.rows) {
+        await db.query(
+          `
+          UPDATE products SET
+          quantity = quantity - $1
+          WHERE id = $2
+          `,
+          [oldItem.quantity, oldItem.item_id]
+        );
+      }
+  
+     
+      await db.query(`DELETE FROM purchase_items WHERE purchase_id = $1`, [id]);
+  
+      let updatedPurchase = await db.query(
+        `
+        UPDATE purchases SET
+        person_id = $1,
+        employee_id = $2,
+        timestamp = $3,
+        description = $4,
+        total = $5
+        WHERE id = $6
+        RETURNING *
+        `,
+        [person_id, employee_id, timestamp, description, total, id]
+      );
+      updatedPurchase = updatedPurchase.rows[0];
+  
+      let newPurchaseItems = [];
+      let updatedProducts = [];
+  
+    
+      for (let item of items) {
+        let product = await db.query(
+          `SELECT * FROM products WHERE id = $1`,
+          [item.item_id]
+        );
+        product = product.rows[0];
+  
+        if (!product) {
+          return error(`there is no product with this ${item.item_id}`, 404, res, null);
+        }
+  
+        let purchase_item = await db.query(
+          `
+          INSERT INTO purchase_items (price, quantity, total_weight, purchase_id, item_id, purity)
+          VALUES ($1,$2,$3,$4,$5,$6)
+          RETURNING *
+          `,
+          [item.price, item.quantity, item.total_weight, id, item.item_id, item.purity]
+        );
+  
+        let updatedProduct = await db.query(
+          `
+          UPDATE products SET
+          quantity = quantity + $1
+          WHERE id = $2
+          RETURNING *
+          `,
+          [item.quantity, item.item_id]
+        );
+  
+        newPurchaseItems.push(purchase_item.rows[0]);
+        updatedProducts.push(updatedProduct.rows[0]);
+      }
+  
+      res.json({
+        message: "purchase updated successfully",
+        purchase: updatedPurchase,
+        purchase_items: newPurchaseItems,
+        updated_products: updatedProducts
+      });
+    } catch (err) {
+      error("db error cannot update purchase", 500, res, err);
+    }
+  });
  module.exports = app
