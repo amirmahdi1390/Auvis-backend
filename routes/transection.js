@@ -84,7 +84,7 @@ app.get("/sales/:id",async(req,res)=>{
       
   })
 //? sale creation
- app.post("/sale",async(req,res)=>{
+ app.post("/sales",async(req,res)=>{
     try{
         let validation = saleSchema.safeParse(req.body)
         let newData = validation.success == false ? error("validation error",401,res,validation.error.flatten()):validation.data
@@ -129,7 +129,7 @@ app.get("/sales/:id",async(req,res)=>{
     }
  })
  //? purchase creation 
- app.post("/purchase",async(req,res)=>{
+ app.post("/purchases",async(req,res)=>{
     try{
         let validation = purchaseSchema.safeParse(req.body)
         let newData = validation.success == false ? error("validation error",401,res,validation.error.flatten()):validation.data
@@ -172,7 +172,65 @@ app.get("/sales/:id",async(req,res)=>{
         error("db error cannot add a purchase",401,res,err)
     }
  })
+
+ //! delete sale
+ app.delete("/sales/:id",async(req,res)=>{
+   try{
+    let id = req.params.id
+    let sale = await db.query(`SELECT * FROM sales WHERE id = $1`,[id])
+    let sale_items = await db.query(`SELECT * FROM sales_items WHERE sale_id = $1`,[id])
+    sale.rows[0]  ? error("there is no sale with this id",401,res,"no sale"):null
+
+    for(item of sale_items.rows){
+     await db.query(`
+            UPDATE products SET
+            quantity = quantity + $1
+            WHERE id = $2
+            `,[item.quantity,item.item_id])
+
+    }
+   sale_items =  await db.query(`DELETE FROM sales_items WHERE sale_id = $1 RETURNING *`,[id])
+   sale = await db.query(`DELETE FROM sales WHERE id =$1 RETURNING *`,[id])
+
+
+res.json({message:"deleted successfully",sale:sale.rows[0],sale_items:sale_items.rows})
+
+   }catch(err){
+    error("db error, ain't able to delete the sale",401,res,err)
+   }
+
+
+ })
+
  
+ //! delete purchase
+ app.delete("/purchases/:id",async(req,res)=>{
+    try{
+     let id = req.params.id
+     let purchase = await db.query(`SELECT * FROM purchases WHERE id = $1`,[id])
+     let purchase_items = await db.query(`SELECT * FROM purchase_items WHERE purchase_id = $1`,[id])
+     purchase.rows[0]  ? error("there is no purchase with this id",401,res,"no purchase"):null
+ 
+     for(item of purchase_items.rows){
+      await db.query(`
+             UPDATE products SET
+             quantity = quantity - $1
+             WHERE id = $2
+             `,[item.quantity,item.item_id])
+ 
+     }
+    purchase_items =  await db.query(`DELETE FROM purchase_items WHERE purchase_id = $1 RETURNING *`,[id])
+    purchase = await db.query(`DELETE FROM purchases WHERE id =$1 RETURNING *`,[id])
+ 
+ 
+ res.json({message:"deleted successfully",purchase:purchase.rows[0],purchase_items:purchase_items.rows})
+ 
+    }catch(err){
+     error("db error, ain't able to delete the purchase",401,res,err)
+    }
+ 
+ 
+  })
 
 
  module.exports = app
