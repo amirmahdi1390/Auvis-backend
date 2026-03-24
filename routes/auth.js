@@ -18,7 +18,7 @@ let loginSchema = z.object({
 })
 
 //? signup
-app.post("/auth/signup", async (req, res) => {
+app.post("/signup", async (req, res) => {
   try {
     let validation = signupSchema.safeParse(req.body)
 
@@ -76,7 +76,7 @@ app.post("/auth/signup", async (req, res) => {
 })
 
 //? login
-app.post("/auth/login", async (req, res) => {
+app.post("/login", async (req, res) => {
   try {
     let validation = loginSchema.safeParse(req.body)
 
