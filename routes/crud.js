@@ -2,6 +2,8 @@ let express = require("express")
 let app = express()
 let db = require("../configs/dbConfig")
 let error = require("../utils/errorHandler")
+let authMiddleWare = require("../middlewares/auth")
+let permissionHandler = require("../middlewares/permissionHandler")
 const { z } = require("zod");
 
 const CRUD_MODELS = [
@@ -231,7 +233,7 @@ const CRUD_MODELS = [
 
 CRUD_MODELS.forEach((m)=>{
     //? gets
-    app.get(`/${m.route}`,async(req,res)=>{
+    app.get(`/${m.route}`,authMiddleWare,async(req,res)=>{
         try{
             let data = await db.query(`SELECT * FROM ${m.table} ORDER BY id DESC`)
             res.json({message:"data collected successfully",data:data.rows})
@@ -240,7 +242,7 @@ CRUD_MODELS.forEach((m)=>{
         }
     })
     //? gets by id
-    app.get(`/${m.route}/:id`,async(req,res)=>{
+    app.get(`/${m.route}/:id`,authMiddleWare,async(req,res)=>{
         let id = req.params.id
         try{
             let data = await db.query(`SELECT * FROM ${m.table} WHERE id = $1`,[id])
@@ -250,7 +252,7 @@ CRUD_MODELS.forEach((m)=>{
         }
     })
     //? posts
-    app.post(`/${m.route}`,async(req,res)=>{
+    app.post(`/${m.route}`,authMiddleWare,permissionHandler("add"),async(req,res)=>{
        try{
         let validation = m.schema.safeParse(req?.body) 
 
@@ -274,7 +276,7 @@ CRUD_MODELS.forEach((m)=>{
         
     })
     //?puts 
-    app.put(`/${m.route}/:id`,async(req,res)=>{
+    app.put(`/${m.route}/:id`,authMiddleWare,permissionHandler("edit"),async(req,res)=>{
        try{
         let validation = m.schema.partial().safeParse(req.body)
         let id = req.params.id
@@ -298,7 +300,7 @@ CRUD_MODELS.forEach((m)=>{
        }
     })
     //? deletes
-    app.delete(`/${m.route}/:id`,async(req,res)=>{
+    app.delete(`/${m.route}/:id`,authMiddleWare,permissionHandler("delete"),async(req,res)=>{
       try{
         let id = req.params.id
        let data = await db.query(`DELETE FROM ${m.table} WHERE id = $1 RETURNING *`, [id])
