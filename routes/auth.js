@@ -3,7 +3,7 @@ let app = express()
 let db = require("../configs/dbConfig")
 let error = require("../utils/errorHandler")
 let jwt = require("jsonwebtoken")
-let bcrypt = require("bcryptjs")
+let bcrypt = require("bcrypt")
 let { z } = require("zod")
 
 let signupSchema = z.object({
@@ -28,15 +28,6 @@ app.post("/signup", async (req, res) => {
 
     let { fullname, username, password } = validation.data
 
-    let existingUser = await db.query(
-      `SELECT * FROM users WHERE username = $1`,
-      [username]
-    )
-
-    if (existingUser.rows[0]) {
-      return error("this username already exists", 400, res, null)
-    }
-
     let hashedPassword = await bcrypt.hash(password, 10)
 
     let user = await db.query(
@@ -59,7 +50,7 @@ app.post("/signup", async (req, res) => {
       { expiresIn: "7d" }
     )
 
-    res.status(201).json({
+    return res.status(201).json({
       message: "signup successful",
       token: token,
       data: {
@@ -71,7 +62,11 @@ app.post("/signup", async (req, res) => {
       }
     })
   } catch (err) {
-    error("db error cannot signup user", 500, res, err)
+    if (err.code == "23505") {
+      return error("this username already exists", 400, res, null)
+    }
+
+    return error("db error cannot signup user", 500, res, err)
   }
 })
 
@@ -112,7 +107,7 @@ app.post("/login", async (req, res) => {
       { expiresIn: "7d" }
     )
 
-    res.json({
+    return res.json({
       message: "login successful",
       token: token,
       data: {
@@ -124,7 +119,7 @@ app.post("/login", async (req, res) => {
       }
     })
   } catch (err) {
-    error("db error cannot login user", 500, res, err)
+    return error("db error cannot login user", 500, res, err)
   }
 })
 

@@ -3,8 +3,8 @@ let app = express()
 let db = require("../configs/dbConfig")
 let error = require("../utils/errorHandler")
 let { z } = require("zod")
-let authMiddleware = require("../middlewares/authMiddleware")
-let checkManagerOrAdmin = require("../middlewares/checkManagerOrAdmin")
+let authMiddleware = require("../middlewares/auth")
+let checkManagerOrAdmin = require("../middlewares/positionHandler")
 
 let assignUserToEmployeeSchema = z.object({
   user_id: z.coerce.number().int()
@@ -22,7 +22,7 @@ let permissionSchema = z.object({
 })
 
 //? current user info
-app.get("/auth/me", authMiddleware, async (req, res) => {
+app.get("/me", authMiddleware, async (req, res) => {
   try {
     let user = await db.query(
       `SELECT * FROM users WHERE id = $1`,

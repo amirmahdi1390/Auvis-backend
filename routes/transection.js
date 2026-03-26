@@ -3,6 +3,8 @@
  let error = require("../utils/errorHandler")
  let db = require("../configs/dbConfig")
  let {z} = require("zod")
+ let authMiddleWare = require("../middlewares/auth")
+ let permissionHandlerMiddleWare = require("../middlewares/permissionHandler")
 
  
 const saleItemSchema = z.object({
@@ -42,7 +44,7 @@ const purchaseItemSchema = z.object({
   });
 
 //? sale gets
-app.get("/sales",async(req,res)=>{
+app.get("/sales",authMiddleWare,permissionHandlerMiddleWare("sale"),async(req,res)=>{
    try{
     let data = await db.query("SELECT * FROM sales")
     res.json({message:"get was successful",data:data.rows})
@@ -52,7 +54,7 @@ app.get("/sales",async(req,res)=>{
     
 })
 //? sale get by id
-app.get("/sales/:id",async(req,res)=>{
+app.get("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"),async(req,res)=>{
     try{
         let id = req.params.id
      let data = await db.query("SELECT * FROM sales WHERE ID = $1",[id])
@@ -63,7 +65,7 @@ app.get("/sales/:id",async(req,res)=>{
      
  })
  //? purchase gets
- app.get("/purchases",async(req,res)=>{
+ app.get("/purchases",authMiddleWare,permissionHandlerMiddleWare("purchase"),async(req,res)=>{
     try{
      let data = await db.query("SELECT * FROM purchases")
      res.json({message:"get was successful",data:data.rows})
@@ -73,7 +75,7 @@ app.get("/sales/:id",async(req,res)=>{
      
  })
  //? purchase get by id
- app.get("/purchases/:id",async(req,res)=>{
+ app.get("/purchases/:id",authMiddleWare,permissionHandlerMiddleWare("purchase"),async(req,res)=>{
      try{
          let id = req.params.id
       let data = await db.query("SELECT * FROM purchases WHERE ID = $1",[id])
@@ -84,7 +86,7 @@ app.get("/sales/:id",async(req,res)=>{
       
   })
 //? sale creation
- app.post("/sales",async(req,res)=>{
+ app.post("/sales",authMiddleWare,permissionHandlerMiddleWare("sale"),async(req,res)=>{
     try{
         let validation = saleSchema.safeParse(req.body)
         let newData = validation.success == false ? error("validation error",401,res,validation.error.flatten()):validation.data
@@ -129,7 +131,7 @@ app.get("/sales/:id",async(req,res)=>{
     }
  })
  //? purchase creation 
- app.post("/purchases",async(req,res)=>{
+ app.post("/purchases",authMiddleWare,permissionHandlerMiddleWare("purchase"),async(req,res)=>{
     try{
         let validation = purchaseSchema.safeParse(req.body)
         let newData = validation.success == false ? error("validation error",401,res,validation.error.flatten()):validation.data
@@ -174,7 +176,7 @@ app.get("/sales/:id",async(req,res)=>{
  })
 
  //! delete sale
- app.delete("/sales/:id",async(req,res)=>{
+ app.delete("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"),async(req,res)=>{
    try{
     let id = req.params.id
     let sale = await db.query(`SELECT * FROM sales WHERE id = $1`,[id])
@@ -204,7 +206,7 @@ res.json({message:"deleted successfully",sale:sale.rows[0],sale_items:sale_items
 
  
  //! delete purchase
- app.delete("/purchases/:id",async(req,res)=>{
+ app.delete("/purchases/:id",authMiddleWare,permissionHandlerMiddleWare("purchase"),async(req,res)=>{
     try{
      let id = req.params.id
      let purchase = await db.query(`SELECT * FROM purchases WHERE id = $1`,[id])
@@ -233,7 +235,7 @@ res.json({message:"deleted successfully",sale:sale.rows[0],sale_items:sale_items
   })
 
 //? update sale
-app.put("/sales/:id", async (req, res) => {
+app.put("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"), async (req, res) => {
     try {
       let id = req.params.id;
   
@@ -344,7 +346,7 @@ app.put("/sales/:id", async (req, res) => {
   });
 
   //? update purchase
-app.put("/purchases/:id", async (req, res) => {
+app.put("/purchases/:id",authMiddleWare,permissionHandlerMiddleWare("purchase"), async (req, res) => {
     try {
       let id = req.params.id;
   
