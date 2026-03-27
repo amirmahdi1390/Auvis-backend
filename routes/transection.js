@@ -1,4 +1,4 @@
- let express = require("express")
+let express = require("express")
  let app = express()
  let error = require("../utils/errorHandler")
  let db = require("../configs/dbConfig")
@@ -98,6 +98,14 @@ app.get("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"),async(re
             RETURNING *
             `,[person_id, employee_id, timestamp, description, total])
             sale = sale.rows[0]
+
+            let updatedCash = await db.query(`
+                UPDATE cash SET
+                balance = balance + $1
+                WHERE id = 1
+                RETURNING *
+                `,[total])
+
                 for (let item of items) {
                   
                     
@@ -122,7 +130,7 @@ app.get("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"),async(re
                             WHERE id = $2
                             RETURNING *
                             `,[item.quantity,item.item_id])
-                        res.json({mesagee:"success",updated:updatedProduct.rows[0],sale_item:sale_item.rows[0]})
+                        res.json({mesagee:"success",updated:updatedProduct.rows[0],sale_item:sale_item.rows[0],cash:updatedCash.rows[0]})
 
                     }
              
@@ -137,12 +145,25 @@ app.get("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"),async(re
         let newData = validation.success == false ? error("validation error",401,res,validation.error.flatten()):validation.data
       
         let {person_id, employee_id, timestamp, description, total,items} = newData
+
+        let cash = await db.query(`SELECT * FROM cash WHERE id = 1`)
+        cash = cash.rows[0]
+        Number(cash.balance) < Number(total) ? error("cash balance is not enough",401,res,"not enough balance") : null
+
         let purchase = await db.query(`
             INSERT INTO purchases(person_id, employee_id, timestamp, description, total)
             VALUES($1,$2,$3,$4,$5)
             RETURNING *
             `,[person_id, employee_id, timestamp, description, total])
             purchase = purchase.rows[0]
+
+            let updatedCash = await db.query(`
+                UPDATE cash SET
+                balance = balance - $1
+                WHERE id = 1
+                RETURNING *
+                `,[total])
+
                 for (let item of items) {
                   
                     
@@ -166,7 +187,7 @@ app.get("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"),async(re
                             WHERE id = $2
                             RETURNING *
                             `,[item.quantity,item.item_id])
-                        res.json({mesagee:"success",updated:updatedProduct.rows[0],purchase_item:purchase_item.rows[0]})
+                        res.json({mesagee:"success",updated:updatedProduct.rows[0],purchase_item:purchase_item.rows[0],cash:updatedCash.rows[0]})
 
                     }
              
@@ -194,8 +215,14 @@ app.get("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"),async(re
    sale_items =  await db.query(`DELETE FROM sales_items WHERE sale_id = $1 RETURNING *`,[id])
    sale = await db.query(`DELETE FROM sales WHERE id =$1 RETURNING *`,[id])
 
+   let updatedCash = await db.query(`
+        UPDATE cash SET
+        balance = balance - $1
+        WHERE id = 1
+        RETURNING *
+        `,[sale.rows[0].total])
 
-res.json({message:"deleted successfully",sale:sale.rows[0],sale_items:sale_items.rows})
+res.json({message:"deleted successfully",sale:sale.rows[0],sale_items:sale_items.rows,cash:updatedCash.rows[0]})
 
    }catch(err){
     error("db error, ain't able to delete the sale",401,res,err)
@@ -223,9 +250,16 @@ res.json({message:"deleted successfully",sale:sale.rows[0],sale_items:sale_items
      }
     purchase_items =  await db.query(`DELETE FROM purchase_items WHERE purchase_id = $1 RETURNING *`,[id])
     purchase = await db.query(`DELETE FROM purchases WHERE id =$1 RETURNING *`,[id])
+
+    let updatedCash = await db.query(`
+        UPDATE cash SET
+        balance = balance + $1
+        WHERE id = 1
+        RETURNING *
+        `,[purchase.rows[0].total])
  
  
- res.json({message:"deleted successfully",purchase:purchase.rows[0],purchase_items:purchase_items.rows})
+ res.json({message:"deleted successfully",purchase:purchase.rows[0],purchase_items:purchase_items.rows,cash:updatedCash.rows[0]})
  
     }catch(err){
      error("db error, ain't able to delete the purchase",401,res,err)
@@ -253,6 +287,12 @@ app.put("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"), async (
       if (!oldSale) {
         return error("there is no sale with this id", 404, res, "sale not found");
       }
+
+      await db.query(`
+        UPDATE cash SET
+        balance = balance - $1
+        WHERE id = 1
+        `,[oldSale.total])
   
       let oldSaleItems = await db.query(
         `SELECT * FROM sales_items WHERE sale_id = $1`,
@@ -287,6 +327,13 @@ app.put("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"), async (
         [person_id, employee_id, timestamp, description, total, id]
       );
       updatedSale = updatedSale.rows[0];
+
+      let updatedCash = await db.query(`
+        UPDATE cash SET
+        balance = balance + $1
+        WHERE id = 1
+        RETURNING *
+        `,[total])
   
       let newSaleItems = [];
       let updatedProducts = [];
@@ -338,7 +385,8 @@ app.put("/sales/:id",authMiddleWare,permissionHandlerMiddleWare("sale"), async (
         message: "sale updated successfully",
         sale: updatedSale,
         sale_items: newSaleItems,
-        updated_products: updatedProducts
+        updated_products: updatedProducts,
+        cash: updatedCash.rows[0]
       });
     } catch (err) {
       error("db error cannot update sale", 500, res, err);
@@ -364,6 +412,12 @@ app.put("/purchases/:id",authMiddleWare,permissionHandlerMiddleWare("purchase"),
       if (!oldPurchase) {
         return error("there is no purchase with this id", 404, res, "purchase not found");
       }
+
+      await db.query(`
+        UPDATE cash SET
+        balance = balance + $1
+        WHERE id = 1
+        `,[oldPurchase.total])
   
       let oldPurchaseItems = await db.query(
         `SELECT * FROM purchase_items WHERE purchase_id = $1`,
@@ -399,6 +453,20 @@ app.put("/purchases/:id",authMiddleWare,permissionHandlerMiddleWare("purchase"),
         [person_id, employee_id, timestamp, description, total, id]
       );
       updatedPurchase = updatedPurchase.rows[0];
+
+      let currentCash = await db.query(`SELECT * FROM cash WHERE id = 1`)
+      currentCash = currentCash.rows[0]
+
+      if (Number(currentCash.balance) < Number(total)) {
+        return error("cash balance is not enough", 400, res, "not enough balance");
+      }
+
+      let updatedCash = await db.query(`
+        UPDATE cash SET
+        balance = balance - $1
+        WHERE id = 1
+        RETURNING *
+        `,[total])
   
       let newPurchaseItems = [];
       let updatedProducts = [];
@@ -442,7 +510,8 @@ app.put("/purchases/:id",authMiddleWare,permissionHandlerMiddleWare("purchase"),
         message: "purchase updated successfully",
         purchase: updatedPurchase,
         purchase_items: newPurchaseItems,
-        updated_products: updatedProducts
+        updated_products: updatedProducts,
+        cash: updatedCash.rows[0]
       });
     } catch (err) {
       error("db error cannot update purchase", 500, res, err);
