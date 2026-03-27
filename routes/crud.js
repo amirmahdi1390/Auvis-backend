@@ -198,34 +198,6 @@ const CRUD_MODELS = [
       purity_id: z.number().int(),
       photo: z.string().nullable().optional()
     })
-  },
-  {
-    route: 'payments',
-    table: 'payments',
-    fields: ['name', 'category_id', 'employee_id', 'description', 'timestamp', 'amount', 'cash_id'],
-    schema: z.object({
-      name: z.string().min(1, "name is required"),
-      category_id: z.number().int(),
-      employee_id: z.number().int(),
-      description: z.string().nullable().optional(),
-      timestamp: z.string().min(1, "timestamp is required"),
-      amount: z.number(),
-      cash_id: z.number().int()
-    })
-  },
-  {
-    route: 'financial-transactions',
-    table: 'financial_transections',
-    fields: ['name', 'description', 'person_id', 'amount', 'type', 'timestamp', 'employee_id'],
-    schema: z.object({
-      name: z.string().min(1, "name is required"),
-      description: z.string().nullable().optional(),
-      person_id: z.number().int(),
-      amount: z.number(),
-      type: z.string().min(1, "type is required"),
-      timestamp: z.string().min(1, "timestamp is required"),
-      employee_id: z.number().int()
-    })
   }
 ];
 
