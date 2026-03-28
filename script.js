@@ -6,10 +6,13 @@ let port = process.env.PORT
 let swaggerUi = require("swagger-ui-express")
 let fs = require("fs")
 let cors = require("cors")
-const { default: helmet } = require("helmet")
-const morgan = require("morgan")
-const pino = require("pino")
-const { default: chalk } = require("chalk")
+let { default: helmet } = require("helmet")
+let morgan = require("morgan")
+let pino = require("pino")
+let { default: chalk } = require("chalk")
+let swaggerDocument = JSON.parse(
+    fs.readFileSync("./swagger.json", "utf-8")
+  ); 
 let logger = pino({
     transport: {
       target: 'pino-pretty',
@@ -18,6 +21,9 @@ let logger = pino({
       },
     },
   });
+//!===========================================
+//? routes imports
+//!===========================================
 let healthRoute = require("./routes/health")
 let dbHealthRoute = require("./routes/dbHealth")
 let crudRoutes = require("./routes/crud")
@@ -28,6 +34,9 @@ let authRoutes = require("./routes/auth")
 let employeesRoutes = require("./routes/emplyees")
 let moneyRoutes = require("./routes/money")
 let uploadRoute = require("./routes/upload")
+//!==============================================
+//? routes and middleWares configs
+//!===============================================
 app.use(cors())
 app.use(express.json())
 app.use(helmet())
@@ -43,15 +52,11 @@ app.use("/auth",employeesRoutes)
 app.use("/api",moneyRoutes)
 app.use("/api",uploadRoute)
 app.use("/images", express.static(path.join(__dirname, "/images")))
-
-const swaggerDocument = JSON.parse(
-    fs.readFileSync("./swagger.json", "utf-8")
-  );
-  
-  app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
   
 
 
+//*listener
 app.listen(port||5000 ,()=>{
     logger.info(chalk.blue(`server is running on ${chalk.green( `port ${port||5000}`)}`))
 })
