@@ -1,3 +1,4 @@
+let {z} = require("zod")
 
 let assignUserToEmployeeSchema = z.object({
     user_id: z.coerce.number().int()
