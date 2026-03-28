@@ -1,11 +1,10 @@
 let express = require("express")
+let app = express()
 let path = require("path")
 let fs = require("fs")
 let multer = require("multer")
 let authMiddleWare = require("../middlewares/auth")
 let error = require("../utils/errorHandler")
-
-let app = express()
 
 let uploadDir = path.join(__dirname, "../uploads/images")
 
@@ -15,24 +14,20 @@ if (!fs.existsSync(uploadDir)) {
 
 function formatDateForFileName() {
   let now = new Date()
-
   let year = now.getFullYear()
   let month = String(now.getMonth() + 1).padStart(2, "0")
   let day = String(now.getDate()).padStart(2, "0")
   let hours = String(now.getHours()).padStart(2, "0")
   let minutes = String(now.getMinutes()).padStart(2, "0")
   let seconds = String(now.getSeconds()).padStart(2, "0")
-  let milliseconds = String(now.getMilliseconds()).padStart(3, "0")
 
-  return `${year}${month}${day}-${hours}${minutes}${seconds}-${milliseconds}`
+  return `${year}-${month}-${day}-${hours}${minutes}${seconds}`
 }
 
-function generateRandomNumber(length = 10) {
-  let result = ""
-  for (let i = 0; i < length; i++) {
-    result += Math.floor(Math.random() * 10)
-  }
-  return result
+function generateRandomNumber() {
+  return Math.floor(Math.random() * 1e10)
+    .toString()
+    .padStart(10, "0")
 }
 
 let storage = multer.diskStorage({
@@ -42,7 +37,7 @@ let storage = multer.diskStorage({
   filename: function (req, file, cb) {
     let ext = path.extname(file.originalname).toLowerCase()
     let datePart = formatDateForFileName()
-    let randomPart = generateRandomNumber(10)
+    let randomPart = generateRandomNumber()
     let uniqueName = `img-${datePart}-${randomPart}${ext}`
 
     cb(null, uniqueName)
@@ -82,7 +77,7 @@ let upload = multer({
   }
 })
 
-// upload image
+//? upload image
 app.post("/upload", authMiddleWare, (req, res) => {
   upload.single("image")(req, res, function (err) {
     try {
@@ -118,7 +113,7 @@ app.post("/upload", authMiddleWare, (req, res) => {
   })
 })
 
-// get image with auth
+//? get image with auth
 app.get("/images/:filename", authMiddleWare, (req, res) => {
   try {
     let filename = path.basename(req.params.filename)

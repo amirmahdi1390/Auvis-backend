@@ -1,6 +1,6 @@
 let db = require("../configs/dbConfig")
 
-async function checkManagerOrAdmin(req, res, next) {
+async function positionHandler(req, res, next) {
   try {
     let userId = req.user.userId
 
@@ -41,4 +41,4 @@ async function checkManagerOrAdmin(req, res, next) {
   }
 }
 
-module.exports = checkManagerOrAdmin
+module.exports = positionHandler

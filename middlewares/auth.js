@@ -18,13 +18,13 @@ function authMiddleware(req, res, next) {
       })
     }
 
-    let decoded = jwt.verify(token, process.env.JWT_SECRET)
+    let verify = jwt.verify(token, process.env.JWT_SECRET)
 
-    req.user = decoded
+    req.user = verify
     next()
   } catch (err) {
     return res.status(401).json({
-      message: "unauthorized",
+      message: "couldnt authorize you",
       error: err.message
     })
   }

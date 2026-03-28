@@ -5,7 +5,7 @@ let error = require("../utils/errorHandler")
 let authMiddleWare = require("../middlewares/auth")
 let permissionHandler = require("../middlewares/permissionHandler")
 let filterHandler = require("../utils/queryFillterHandler")
-let CRUD_MODELS = require("../utils/crudModels")
+let CRUD_MODELS = require("../utils/models/crudModels")
 
 CRUD_MODELS.forEach((m)=>{
     //? gets

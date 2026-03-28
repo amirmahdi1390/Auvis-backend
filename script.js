@@ -31,7 +31,7 @@ let transectionRoutes = require("./routes/transection")
 let reportHealth = require("./routes/reports")
 let inventoryRoute = require("./routes/inventory")
 let authRoutes = require("./routes/auth")
-let employeesRoutes = require("./routes/emplyees")
+let accountsRoutes = require("./routes/accounts")
 let moneyRoutes = require("./routes/money")
 let uploadRoute = require("./routes/upload")
 //!==============================================
@@ -48,10 +48,9 @@ app.use("/api",transectionRoutes)
 app.use("/api",reportHealth)
 app.use("/api",inventoryRoute)
 app.use("/auth",authRoutes)
-app.use("/auth",employeesRoutes)
+app.use("/auth",accountsRoutes)
 app.use("/api",moneyRoutes)
-app.use("/api",uploadRoute)
-app.use("/images", express.static(path.join(__dirname, "/images")))
+app.use("/api/storage",uploadRoute)
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
   
 

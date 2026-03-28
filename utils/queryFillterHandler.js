@@ -1,6 +1,5 @@
 function filterHandler(query, model) {
-    console.log(query);
-    
+  
     let values = []
     let whereParts = []
     let limit = null
@@ -12,8 +11,8 @@ function filterHandler(query, model) {
       let value = query[key]
   
       if (key == "limit") {
-        if (!isNaN(Number(value)) && Number(value) > 0) {
-          limit = Number(value)
+        if (!isNaN(+value) && +value > 0) {
+          limit = +value
         }
         continue
       }

@@ -1,10 +1,9 @@
 let db = require("../configs/dbConfig")
 
-function checkPermission(permissionName) {
+function permissionHandler(permissionName) {
   return async function (req, res, next) {
     try {
       let userId = req.user.userId
-
       let employee = await db.query(
         `SELECT * FROM employees WHERE user_id = $1`,
         [userId]
@@ -14,7 +13,7 @@ function checkPermission(permissionName) {
 
       if (!employee) {
         return res.status(403).json({
-          message: "this user is not connected to any employee"
+          message: "no user is connected to this employee"
         })
       }
 
@@ -24,7 +23,6 @@ function checkPermission(permissionName) {
       )
 
       permission = permission.rows[0]
-
       if (!permission) {
         return res.status(403).json({
           message: "no permissions found for this employee"
@@ -50,4 +48,4 @@ function checkPermission(permissionName) {
   }
 }
 
-module.exports = checkPermission
+module.exports = permissionHandler

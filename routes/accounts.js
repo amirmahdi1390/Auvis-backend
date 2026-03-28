@@ -5,21 +5,7 @@ let error = require("../utils/errorHandler")
 let { z } = require("zod")
 let authMiddleware = require("../middlewares/auth")
 let checkManagerOrAdmin = require("../middlewares/positionHandler")
-
-let assignUserToEmployeeSchema = z.object({
-  user_id: z.coerce.number().int()
-})
-
-let permissionSchema = z.object({
-  name: z.string().min(1, "name is required"),
-  delete: z.boolean(),
-  edit: z.boolean(),
-  add: z.boolean(),
-  purchase: z.boolean(),
-  sale: z.boolean(),
-  pay: z.boolean(),
-  trade: z.boolean()
-})
+let {assignUserToEmployeeSchema,permissionSchema} = require("../utils/models/employeesModels")
 
 //? current user info
 app.get("/me", authMiddleware, async (req, res) => {

@@ -1,5 +1,5 @@
 let {z} = require("zod")
-let crudModelBuilder = require("./crudModelBuilder")
+let crudModelBuilder = require("../crudModelBuilder")
 const RAW_CRUD_MODELS = [
     {
       route: 'products',

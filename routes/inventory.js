@@ -8,8 +8,8 @@ app.get("/inventory", async (req, res) => {
     let limit = req.query.limit
     let queryLimit = ""
 
-    if (limit && !isNaN(Number(limit)) && Number(limit) > 0) {
-      queryLimit = ` ORDER BY id DESC LIMIT ${Number(limit)}`
+    if (limit && !isNaN(+limit) && +limit > 0) {
+      queryLimit = ` ORDER BY id DESC LIMIT ${+limit}`
     }
 
     let [
