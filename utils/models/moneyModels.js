@@ -1,4 +1,4 @@
-
+let {z} = require("zod")
 const paymentSchema = z.object({
     name: z.string().min(1, "name is required"),
     category_id: z.coerce.number().int(),

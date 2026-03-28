@@ -1,4 +1,4 @@
-
+let {z} = require("zod")
 const saleItemSchema = z.object({
     item_id: z.number().int(),
     price: z.number(),
