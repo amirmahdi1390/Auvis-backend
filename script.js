@@ -48,6 +48,6 @@ const swaggerDocument = JSON.parse(
   
 
 
-app.listen(port||8000 ,()=>{
-    logger.info(chalk.blue(`server is running on ${chalk.green( `port ${port||8000}`)}`))
+app.listen(port||5000 ,()=>{
+    logger.info(chalk.blue(`server is running on ${chalk.green( `port ${port||5000}`)}`))
 })

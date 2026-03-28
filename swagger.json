@@ -1,46 +1,1925 @@
 {
     "openapi": "3.0.0",
     "info": {
-      "title": "Auvis API",
+      "title": "Auvis Project API Documentation",
       "version": "1.0.0",
-      "description": "API for Auvis backend project"
+      "description": "Complete API documentation for the Auvis backend project built with Express.js and PostgreSQL"
     },
     "servers": [
       {
-        "url": "http://localhost:5000"
+        "url": "http://localhost:8000",
+        "description": "Local server"
+      },
+      {
+        "url": "http://localhost:5000",
+        "description": "Alternative local server"
       }
     ],
+    "tags": [
+      {
+        "name": "System Health",
+        "description": "Server and database health check endpoints"
+      },
+      {
+        "name": "Authentication",
+        "description": "User signup, login, and current user information"
+      },
+      {
+        "name": "Employees and Permissions",
+        "description": "Assigning users to employees and managing permissions"
+      },
+      {
+        "name": "Payments",
+        "description": "Payment management endpoints"
+      },
+      {
+        "name": "Financial Transactions",
+        "description": "Financial transaction management endpoints"
+      },
+      {
+        "name": "Sales",
+        "description": "Sales and sale items management"
+      },
+      {
+        "name": "Purchases",
+        "description": "Purchases and purchase items management"
+      },
+      {
+        "name": "Inventory and Master Data",
+        "description": "Inventory and general master data endpoints"
+      },
+      {
+        "name": "Reports",
+        "description": "Daily reports and report scheduling endpoints"
+      }
+    ],
+    "components": {
+      "securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+          "description": "Send the token as a Bearer Token"
+        }
+      },
+      "schemas": {
+        "ErrorResponse": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string",
+              "example": "validation error"
+            },
+            "error": {
+              "nullable": true,
+              "example": null
+            }
+          }
+        },
+        "SignupRequest": {
+          "type": "object",
+          "required": ["fullname", "username", "password"],
+          "properties": {
+            "fullname": {
+              "type": "string",
+              "example": "Amir Mahdi"
+            },
+            "username": {
+              "type": "string",
+              "example": "amirmahdi"
+            },
+            "password": {
+              "type": "string",
+              "example": "123456"
+            }
+          }
+        },
+        "LoginRequest": {
+          "type": "object",
+          "required": ["username", "password"],
+          "properties": {
+            "username": {
+              "type": "string",
+              "example": "amirmahdi"
+            },
+            "password": {
+              "type": "string",
+              "example": "123456"
+            }
+          }
+        },
+        "AssignUserToEmployeeRequest": {
+          "type": "object",
+          "required": ["user_id"],
+          "properties": {
+            "user_id": {
+              "type": "integer",
+              "example": 3
+            }
+          }
+        },
+        "PermissionRequest": {
+          "type": "object",
+          "required": ["name", "delete", "edit", "add", "purchase", "sale", "pay", "trade"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Full Access Permission"
+            },
+            "delete": {
+              "type": "boolean",
+              "example": true
+            },
+            "edit": {
+              "type": "boolean",
+              "example": true
+            },
+            "add": {
+              "type": "boolean",
+              "example": true
+            },
+            "purchase": {
+              "type": "boolean",
+              "example": true
+            },
+            "sale": {
+              "type": "boolean",
+              "example": true
+            },
+            "pay": {
+              "type": "boolean",
+              "example": true
+            },
+            "trade": {
+              "type": "boolean",
+              "example": true
+            }
+          }
+        },
+        "PaymentRequest": {
+          "type": "object",
+          "required": ["name", "category_id", "employee_id", "timestamp", "amount", "cash_id"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Rent Payment"
+            },
+            "category_id": {
+              "type": "integer",
+              "example": 1
+            },
+            "employee_id": {
+              "type": "integer",
+              "example": 2
+            },
+            "description": {
+              "type": "string",
+              "nullable": true,
+              "example": "Monthly shop rent payment"
+            },
+            "timestamp": {
+              "type": "string",
+              "example": "2026-03-28 10:30:00"
+            },
+            "amount": {
+              "type": "number",
+              "example": 5000
+            },
+            "cash_id": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        },
+        "FinancialTransactionRequest": {
+          "type": "object",
+          "required": ["name", "person_id", "amount", "type", "timestamp", "employee_id", "cash_id"],
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "Customer Settlement"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true,
+              "example": "Payment for previous balance"
+            },
+            "person_id": {
+              "type": "integer",
+              "example": 3
+            },
+            "amount": {
+              "type": "number",
+              "example": 12000
+            },
+            "type": {
+              "type": "integer",
+              "example": 1
+            },
+            "timestamp": {
+              "type": "string",
+              "example": "2026-03-28 12:00:00"
+            },
+            "employee_id": {
+              "type": "integer",
+              "example": 2
+            },
+            "cash_id": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        },
+        "FinancialTransactionDeleteRequest": {
+          "type": "object",
+          "required": ["cash_id"],
+          "properties": {
+            "cash_id": {
+              "type": "integer",
+              "example": 1
+            }
+          }
+        },
+        "SaleItemRequest": {
+          "type": "object",
+          "required": ["item_id", "price", "quantity"],
+          "properties": {
+            "item_id": {
+              "type": "integer",
+              "example": 10
+            },
+            "price": {
+              "type": "number",
+              "example": 25000
+            },
+            "quantity": {
+              "type": "integer",
+              "example": 2
+            },
+            "purity": {
+              "type": "number",
+              "nullable": true,
+              "example": 18
+            },
+            "total_weight": {
+              "type": "number",
+              "nullable": true,
+              "example": 7.5
+            }
+          }
+        },
+        "SaleRequest": {
+          "type": "object",
+          "required": ["person_id", "employee_id", "timestamp", "total", "items"],
+          "properties": {
+            "person_id": {
+              "type": "integer",
+              "example": 5
+            },
+            "employee_id": {
+              "type": "integer",
+              "example": 2
+            },
+            "timestamp": {
+              "type": "string",
+              "example": "2026-03-28 14:20:00"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true,
+              "example": "Daily sale"
+            },
+            "total": {
+              "type": "number",
+              "example": 50000
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SaleItemRequest"
+              }
+            }
+          }
+        },
+        "PurchaseItemRequest": {
+          "type": "object",
+          "required": ["item_id", "price", "quantity"],
+          "properties": {
+            "item_id": {
+              "type": "integer",
+              "example": 8
+            },
+            "price": {
+              "type": "number",
+              "example": 18000
+            },
+            "quantity": {
+              "type": "integer",
+              "example": 1
+            },
+            "purity": {
+              "type": "number",
+              "nullable": true,
+              "example": 24
+            },
+            "total_weight": {
+              "type": "number",
+              "nullable": true,
+              "example": 5.2
+            }
+          }
+        },
+        "PurchaseRequest": {
+          "type": "object",
+          "required": ["person_id", "employee_id", "timestamp", "total", "items"],
+          "properties": {
+            "person_id": {
+              "type": "integer",
+              "example": 4
+            },
+            "employee_id": {
+              "type": "integer",
+              "example": 2
+            },
+            "timestamp": {
+              "type": "string",
+              "example": "2026-03-28 16:10:00"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true,
+              "example": "Purchase from supplier"
+            },
+            "total": {
+              "type": "number",
+              "example": 35000
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PurchaseItemRequest"
+              }
+            }
+          }
+        },
+        "GenerateReportRequest": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "example": "2026-03-28"
+            },
+            "description": {
+              "type": "string",
+              "nullable": true,
+              "example": "Manual test report"
+            }
+          }
+        },
+        "ReportTimeRequest": {
+          "type": "object",
+          "required": ["hour", "minute"],
+          "properties": {
+            "hour": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23,
+              "example": 22
+            },
+            "minute": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 59,
+              "example": 30
+            }
+          }
+        }
+      }
+    },
     "paths": {
-      "/api/auth/login": {
+      "/health": {
+        "get": {
+          "tags": ["System Health"],
+          "summary": "Check server health",
+          "description": "Used to verify that the server is running correctly.",
+          "responses": {
+            "200": {
+              "description": "Server is healthy"
+            }
+          }
+        }
+      },
+      "/dbHealth": {
+        "get": {
+          "tags": ["System Health"],
+          "summary": "Check database health",
+          "description": "Used to verify that the database connection is working correctly.",
+          "responses": {
+            "200": {
+              "description": "Database connection is healthy"
+            },
+            "401": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/auth/signup": {
         "post": {
-          "summary": "ورود کاربر",
+          "tags": ["Authentication"],
+          "summary": "User signup",
+          "description": "Creates a new user and returns a JWT token after successful signup.",
           "requestBody": {
             "required": true,
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": ["username", "password"],
-                  "properties": {
-                    "username": {
-                      "type": "string",
-                      "example": "admin"
-                    },
-                    "password": {
-                      "type": "string",
-                      "example": "123456"
-                    }
+                  "$ref": "#/components/schemas/SignupRequest"
+                },
+                "example": {
+                  "fullname": "Amir Mahdi",
+                  "username": "amirmahdi",
+                  "password": "123456"
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "Signup successful"
+            },
+            "400": {
+              "description": "Validation error or duplicate username",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorResponse"
                   }
+                }
+              }
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/auth/login": {
+        "post": {
+          "tags": ["Authentication"],
+          "summary": "User login",
+          "description": "Logs in the user and returns a JWT token.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginRequest"
+                },
+                "example": {
+                  "username": "amirmahdi",
+                  "password": "123456"
                 }
               }
             }
           },
           "responses": {
             "200": {
-              "description": "ورود موفق"
+              "description": "Login successful"
             },
             "401": {
-              "description": "اطلاعات ورود اشتباه است"
+              "description": "Invalid username or password"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/auth/me": {
+        "get": {
+          "tags": ["Authentication"],
+          "summary": "Get current user information",
+          "description": "Returns the current logged-in user's user, employee, and permissions data.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Current user information retrieved successfully"
+            },
+            "404": {
+              "description": "User not found"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/auth/employees/{id}/assign-user": {
+        "put": {
+          "tags": ["Employees and Permissions"],
+          "summary": "Assign a user to an employee",
+          "description": "Only admin or manager can assign a user to an employee.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "description": "Employee ID",
+              "schema": {
+                "type": "integer",
+                "example": 5
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignUserToEmployeeRequest"
+                },
+                "example": {
+                  "user_id": 3
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "User assigned to employee successfully"
+            },
+            "400": {
+              "description": "Validation error or assignment conflict"
+            },
+            "403": {
+              "description": "Only admin or manager is allowed"
+            },
+            "404": {
+              "description": "User or employee not found"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/auth/users/{id}/permissions": {
+        "get": {
+          "tags": ["Employees and Permissions"],
+          "summary": "Get permissions for a user",
+          "description": "Returns the permissions related to the employee connected to the given user.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "description": "User ID",
+              "schema": {
+                "type": "integer",
+                "example": 3
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Permissions retrieved successfully"
+            },
+            "403": {
+              "description": "Only admin or manager is allowed"
+            },
+            "404": {
+              "description": "User is not connected to any employee"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        },
+        "put": {
+          "tags": ["Employees and Permissions"],
+          "summary": "Create or update user permissions",
+          "description": "If permissions already exist, they will be updated. Otherwise, a new permission record will be created.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "description": "User ID",
+              "schema": {
+                "type": "integer",
+                "example": 3
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequest"
+                },
+                "example": {
+                  "name": "Full Access",
+                  "delete": true,
+                  "edit": true,
+                  "add": true,
+                  "purchase": true,
+                  "sale": true,
+                  "pay": true,
+                  "trade": true
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "User permissions created or updated successfully"
+            },
+            "400": {
+              "description": "Validation error"
+            },
+            "403": {
+              "description": "Only admin or manager is allowed"
+            },
+            "404": {
+              "description": "User is not connected to any employee"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/api/payments": {
+        "get": {
+          "tags": ["Payments"],
+          "summary": "Get payment list",
+          "description": "Returns the list of payments. If your query filter version is connected to this route, you can use query parameters such as employee_id, amount_gte, amount_lte, timestamp_from, timestamp_to, and limit.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 1
+            },
+            {
+              "name": "employee_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 2
+            },
+            {
+              "name": "category_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 1
+            },
+            {
+              "name": "cash_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 1
+            },
+            {
+              "name": "amount_gte",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "example": 1000
+            },
+            {
+              "name": "amount_lte",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "example": 10000
+            },
+            {
+              "name": "timestamp_from",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "example": "2026-03-01"
+            },
+            {
+              "name": "timestamp_to",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "example": "2026-03-28"
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 10
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Payment list retrieved successfully"
+            },
+            "401": {
+              "description": "Unauthorized or access denied"
+            }
+          }
+        },
+        "post": {
+          "tags": ["Payments"],
+          "summary": "Create a new payment",
+          "description": "Creates a new payment and decreases the selected cash balance.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequest"
+                },
+                "example": {
+                  "name": "Rent Payment",
+                  "category_id": 1,
+                  "employee_id": 2,
+                  "description": "Shop rent payment",
+                  "timestamp": "2026-03-28 10:30:00",
+                  "amount": 5000,
+                  "cash_id": 1
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Payment created successfully"
+            },
+            "400": {
+              "description": "Validation error or insufficient cash balance"
+            },
+            "404": {
+              "description": "Category, employee, or cash not found"
+            },
+            "401": {
+              "description": "Access error or creation failed"
+            }
+          }
+        }
+      },
+      "/api/payments/{id}": {
+        "get": {
+          "tags": ["Payments"],
+          "summary": "Get a payment by ID",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "description": "Payment ID",
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Payment retrieved successfully"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        },
+        "put": {
+          "tags": ["Payments"],
+          "summary": "Update a payment",
+          "description": "Updates an existing payment, restores the previous effect on cash, and then applies the new effect.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequest"
+                },
+                "example": {
+                  "name": "Updated Payment",
+                  "category_id": 1,
+                  "employee_id": 2,
+                  "description": "Updated previous payment",
+                  "timestamp": "2026-03-28 11:00:00",
+                  "amount": 7000,
+                  "cash_id": 1
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Payment updated successfully"
+            },
+            "400": {
+              "description": "Validation error or insufficient cash balance"
+            },
+            "404": {
+              "description": "Payment, cash, employee, or category not found"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        },
+        "delete": {
+          "tags": ["Payments"],
+          "summary": "Delete a payment",
+          "description": "Deletes a payment and restores its amount to the selected cash balance.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Payment deleted successfully"
+            },
+            "404": {
+              "description": "Payment not found"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        }
+      },
+      "/api/financial-transactions": {
+        "get": {
+          "tags": ["Financial Transactions"],
+          "summary": "Get financial transaction list",
+          "description": "Returns the list of financial transactions. If the query filter version is connected, you can use parameters such as person_id, type, amount_min, amount_max, timestamp_from, timestamp_to, and limit.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 1
+            },
+            {
+              "name": "person_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 3
+            },
+            {
+              "name": "employee_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 2
+            },
+            {
+              "name": "cash_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 1
+            },
+            {
+              "name": "type",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 1
+            },
+            {
+              "name": "amount_min",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "example": 1000
+            },
+            {
+              "name": "amount_max",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "example": 5000
+            },
+            {
+              "name": "timestamp_from",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "example": "2026-03-01"
+            },
+            {
+              "name": "timestamp_to",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "example": "2026-03-28"
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 20
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Financial transaction list retrieved successfully"
+            },
+            "401": {
+              "description": "Unauthorized or access denied"
+            }
+          }
+        },
+        "post": {
+          "tags": ["Financial Transactions"],
+          "summary": "Create a new financial transaction",
+          "description": "Creates a new financial transaction. If the amount is positive, it is added to cash. If it is negative, it is deducted from cash.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialTransactionRequest"
+                },
+                "example": {
+                  "name": "Customer Settlement",
+                  "description": "Deposit for previous debt",
+                  "person_id": 3,
+                  "amount": 12000,
+                  "type": 1,
+                  "timestamp": "2026-03-28 12:00:00",
+                  "employee_id": 2,
+                  "cash_id": 1
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Financial transaction created successfully"
+            },
+            "400": {
+              "description": "Validation error or insufficient cash balance"
+            },
+            "404": {
+              "description": "Person, employee, transaction type, or cash not found"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        }
+      },
+      "/api/financial-transactions/{id}": {
+        "get": {
+          "tags": ["Financial Transactions"],
+          "summary": "Get a financial transaction by ID",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Financial transaction retrieved successfully"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        },
+        "put": {
+          "tags": ["Financial Transactions"],
+          "summary": "Update a financial transaction",
+          "description": "Restores the previous effect on cash and then applies the new value.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialTransactionRequest"
+                },
+                "example": {
+                  "name": "Updated Transaction",
+                  "description": "Updating previous transaction",
+                  "person_id": 3,
+                  "amount": -5000,
+                  "type": 2,
+                  "timestamp": "2026-03-28 12:30:00",
+                  "employee_id": 2,
+                  "cash_id": 1
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Financial transaction updated successfully"
+            },
+            "400": {
+              "description": "Validation error or insufficient cash balance"
+            },
+            "404": {
+              "description": "Transaction, person, employee, cash, or type not found"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        },
+        "delete": {
+          "tags": ["Financial Transactions"],
+          "summary": "Delete a financial transaction",
+          "description": "To delete a financial transaction, cash_id must be sent in the request body so the previous cash effect can be restored.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialTransactionDeleteRequest"
+                },
+                "example": {
+                  "cash_id": 1
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Financial transaction deleted successfully"
+            },
+            "400": {
+              "description": "cash_id is required"
+            },
+            "404": {
+              "description": "Transaction or cash not found"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        }
+      },
+      "/api/financial-transactions/person/{id}": {
+        "get": {
+          "tags": ["Financial Transactions"],
+          "summary": "Get person balance from financial transactions",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "description": "Person ID",
+              "schema": {
+                "type": "integer",
+                "example": 3
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Person balance retrieved successfully"
+            },
+            "404": {
+              "description": "Person not found"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        }
+      },
+      "/api/sales": {
+        "get": {
+          "tags": ["Sales"],
+          "summary": "Get sales list",
+          "description": "Returns the list of sales. In the filtered version, you can use person_id, employee_id, total_gte, total_lte, timestamp_from, timestamp_to, and limit.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 1
+            },
+            {
+              "name": "person_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 5
+            },
+            {
+              "name": "employee_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 2
+            },
+            {
+              "name": "total_gte",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "example": 50000
+            },
+            {
+              "name": "total_lte",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "example": 200000
+            },
+            {
+              "name": "timestamp_from",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "example": "2026-03-01"
+            },
+            {
+              "name": "timestamp_to",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "example": "2026-03-28"
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 10
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Sales list retrieved successfully"
+            },
+            "401": {
+              "description": "Unauthorized or access denied"
+            }
+          }
+        },
+        "post": {
+          "tags": ["Sales"],
+          "summary": "Create a new sale",
+          "description": "Creates a sale, increases cash, and decreases product quantities.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleRequest"
+                },
+                "example": {
+                  "person_id": 5,
+                  "employee_id": 2,
+                  "timestamp": "2026-03-28 14:20:00",
+                  "description": "Daily sale",
+                  "total": 50000,
+                  "items": [
+                    {
+                      "item_id": 10,
+                      "price": 25000,
+                      "quantity": 1,
+                      "purity": 18,
+                      "total_weight": 3.2
+                    },
+                    {
+                      "item_id": 11,
+                      "price": 25000,
+                      "quantity": 1,
+                      "purity": 18,
+                      "total_weight": 4.1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Sale created successfully"
+            },
+            "400": {
+              "description": "Validation error or insufficient product quantity"
+            },
+            "401": {
+              "description": "Access error or creation failed"
+            }
+          }
+        }
+      },
+      "/api/sales/{id}": {
+        "get": {
+          "tags": ["Sales"],
+          "summary": "Get a sale by ID",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Sale retrieved successfully"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        },
+        "put": {
+          "tags": ["Sales"],
+          "summary": "Update a sale",
+          "description": "Restores the previous sale effect on cash and product quantities, then applies the new data.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleRequest"
+                },
+                "example": {
+                  "person_id": 5,
+                  "employee_id": 2,
+                  "timestamp": "2026-03-28 15:00:00",
+                  "description": "Updated sale",
+                  "total": 65000,
+                  "items": [
+                    {
+                      "item_id": 10,
+                      "price": 30000,
+                      "quantity": 1,
+                      "purity": 18,
+                      "total_weight": 3.5
+                    },
+                    {
+                      "item_id": 12,
+                      "price": 35000,
+                      "quantity": 1,
+                      "purity": 21,
+                      "total_weight": 4.0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Sale updated successfully"
+            },
+            "400": {
+              "description": "Validation error or insufficient quantity"
+            },
+            "404": {
+              "description": "Sale or product not found"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        },
+        "delete": {
+          "tags": ["Sales"],
+          "summary": "Delete a sale",
+          "description": "Deletes the sale, removes its items, restores product quantities, and deducts the amount from cash.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Sale deleted successfully"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        }
+      },
+      "/api/purchases": {
+        "get": {
+          "tags": ["Purchases"],
+          "summary": "Get purchases list",
+          "description": "Returns the list of purchases. In the filtered version, you can use person_id, employee_id, total_gt, total_lt, timestamp_from, timestamp_to, and limit.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 1
+            },
+            {
+              "name": "person_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 4
+            },
+            {
+              "name": "employee_id",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 2
+            },
+            {
+              "name": "total_gt",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "example": 40000
+            },
+            {
+              "name": "total_lt",
+              "in": "query",
+              "schema": {
+                "type": "number"
+              },
+              "example": 150000
+            },
+            {
+              "name": "timestamp_from",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "example": "2026-03-01"
+            },
+            {
+              "name": "timestamp_to",
+              "in": "query",
+              "schema": {
+                "type": "string"
+              },
+              "example": "2026-03-28"
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "schema": {
+                "type": "integer"
+              },
+              "example": 10
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Purchases list retrieved successfully"
+            },
+            "401": {
+              "description": "Unauthorized or access denied"
+            }
+          }
+        },
+        "post": {
+          "tags": ["Purchases"],
+          "summary": "Create a new purchase",
+          "description": "Creates a purchase, decreases cash, and increases product quantities.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseRequest"
+                },
+                "example": {
+                  "person_id": 4,
+                  "employee_id": 2,
+                  "timestamp": "2026-03-28 16:10:00",
+                  "description": "Purchase from supplier",
+                  "total": 35000,
+                  "items": [
+                    {
+                      "item_id": 8,
+                      "price": 18000,
+                      "quantity": 1,
+                      "purity": 24,
+                      "total_weight": 5.2
+                    },
+                    {
+                      "item_id": 9,
+                      "price": 17000,
+                      "quantity": 1,
+                      "purity": 21,
+                      "total_weight": 4.8
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Purchase created successfully"
+            },
+            "400": {
+              "description": "Validation error or insufficient cash balance"
+            },
+            "401": {
+              "description": "Access error or creation failed"
+            }
+          }
+        }
+      },
+      "/api/purchases/{id}": {
+        "get": {
+          "tags": ["Purchases"],
+          "summary": "Get a purchase by ID",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Purchase retrieved successfully"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        },
+        "put": {
+          "tags": ["Purchases"],
+          "summary": "Update a purchase",
+          "description": "Restores the previous purchase effect on cash and product quantities, then applies the new data.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseRequest"
+                },
+                "example": {
+                  "person_id": 4,
+                  "employee_id": 2,
+                  "timestamp": "2026-03-28 16:40:00",
+                  "description": "Updated purchase",
+                  "total": 42000,
+                  "items": [
+                    {
+                      "item_id": 8,
+                      "price": 20000,
+                      "quantity": 1,
+                      "purity": 24,
+                      "total_weight": 5.5
+                    },
+                    {
+                      "item_id": 13,
+                      "price": 22000,
+                      "quantity": 1,
+                      "purity": 18,
+                      "total_weight": 4.9
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Purchase updated successfully"
+            },
+            "400": {
+              "description": "Validation error or insufficient cash balance"
+            },
+            "404": {
+              "description": "Purchase or product not found"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        },
+        "delete": {
+          "tags": ["Purchases"],
+          "summary": "Delete a purchase",
+          "description": "Deletes the purchase, removes its items, decreases product quantities, and restores the amount to cash.",
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "example": 1
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Purchase deleted successfully"
+            },
+            "401": {
+              "description": "Access error or database error"
+            }
+          }
+        }
+      },
+      "/api/inventory": {
+        "get": {
+          "tags": ["Inventory and Master Data"],
+          "summary": "Get all system master data",
+          "description": "This route returns a collection of core system data including weight_units, transaction_types, sales, purities, positions, persons, person_types, person_accounts, permissions, payments, payment_categories, jewelry_categories, gold_categories, financial_transactions, employees, companies, commodity_categories, coin_categories, cash, and accounts.",
+          "parameters": [
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "description": "If provided, ORDER BY id DESC LIMIT will be applied to all tables.",
+              "schema": {
+                "type": "integer",
+                "example": 10
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Master data retrieved successfully"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/api/reports": {
+        "get": {
+          "tags": ["Reports"],
+          "summary": "Get reports",
+          "description": "Returns daily reports. Without query parameters, all reports are returned. Available query parameters: kind=daily, preset=today, preset=lastMonth, preset=lastYear, from, to.",
+          "parameters": [
+            {
+              "name": "kind",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "example": "daily"
+              }
+            },
+            {
+              "name": "preset",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "enum": ["today", "lastMonth", "lastYear"],
+                "example": "today"
+              }
+            },
+            {
+              "name": "from",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "example": "2026-03-01"
+              }
+            },
+            {
+              "name": "to",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "example": "2026-03-28"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Reports retrieved successfully"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/api/reports/daily/generate": {
+        "post": {
+          "tags": ["Reports"],
+          "summary": "Generate daily report manually",
+          "description": "Generates or updates the daily report for a specified date or for today.",
+          "requestBody": {
+            "required": false,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateReportRequest"
+                },
+                "example": {
+                  "date": "2026-03-28",
+                  "description": "Manual test report"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Daily report generated successfully"
+            },
+            "400": {
+              "description": "Validation error"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        }
+      },
+      "/api/report-time": {
+        "get": {
+          "tags": ["Reports"],
+          "summary": "Get automatic report execution time",
+          "responses": {
+            "200": {
+              "description": "Automatic report execution time retrieved successfully"
+            },
+            "500": {
+              "description": "Database error"
+            }
+          }
+        },
+        "post": {
+          "tags": ["Reports"],
+          "summary": "Create or update automatic report execution time",
+          "description": "Stores the cron execution time for automatic daily report generation.",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportTimeRequest"
+                },
+                "example": {
+                  "hour": 22,
+                  "minute": 30
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Report time saved successfully"
+            },
+            "400": {
+              "description": "Validation error"
+            },
+            "500": {
+              "description": "Database error"
             }
           }
         }
